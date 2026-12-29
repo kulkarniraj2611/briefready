@@ -6,6 +6,11 @@
 **Official Build Window:** Dec 29, 2026 10:00 AM IST – Jan 1, 2027 10:00 AM IST  
 **Submission Rule:** Team leader submits a single filing; repository, PDF, and live links must open publicly in incognito with zero sign-in.
 
+### Live Deployment (Render)
+- **Frontend (Static Site):** https://briefready-frontend-yuiy.onrender.com
+- **Backend API (Web Service):** https://briefready-5j4m.onrender.com ([/health](https://briefready-5j4m.onrender.com/health))
+- **Cold-start note:** The free Render backend may take ~50s to wake on the first cold request.
+
 ---
 
 ## 1. Completed Features (Round 2 MVP)
@@ -81,9 +86,9 @@
 
 ## 7. Public Links & Verification Checklist
 
-- **Public GitHub Repo:** `<PASTE_PUBLIC_REPO_URL>`
-- **Public Live App URL:** `<PASTE_LIVE_FRONTEND_URL>`
-- **Public API Health URL:** `<PASTE_LIVE_BACKEND_URL>/health`
+- **Public GitHub Repo:** https://github.com/kulkarniraj2611/briefready
+- **Public Live App URL:** https://briefready-frontend-yuiy.onrender.com
+- **Public API Health URL:** https://briefready-5j4m.onrender.com/health
 - **Public PDF Link:** `<PASTE_PUBLIC_PDF_URL>`
 - [x] `pytest` passes (6/6) with zero warnings.
 - [x] `npm run build` succeeds with zero TypeScript errors.

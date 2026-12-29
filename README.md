@@ -4,6 +4,11 @@
 **Event:** CodeOfDuty Hackathon (We Code Coders)  
 **Build Window:** Dec 29, 2026 10:00 AM IST – Jan 1, 2027 10:00 AM IST
 
+### Live Deployment (Render — Zero Login / Incognito Ready)
+- **Frontend (Static Site):** https://briefready-frontend-yuiy.onrender.com
+- **Backend API (Web Service):** https://briefready-5j4m.onrender.com ([/health](https://briefready-5j4m.onrender.com/health))
+- **Cold-start note:** The free Render backend may take ~50s to wake on the first cold request.
+
 BriefReady turns one raw client message (WhatsApp, email, or rough note) into a **quote-verified project brief**, an editable checklist (explicitly marking unresolved items as **`To be confirmed`**), and short, prioritized, one-click copyable **WhatsApp & Email** follow-up questions. It works end-to-end with **no login, no settings, no database, and no message storage**.
 
 ---
