@@ -3,7 +3,7 @@ import { BriefPane } from "./components/BriefPane";
 import { PRESET_SAMPLES, SourcePane } from "./components/SourcePane";
 import type { AnalyzeResponse } from "./types";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+const API_BASE = (import.meta.env.VITE_API_URL || "https://briefready-5j4m.onrender.com").replace(/\/+$/, "");
 
 export function App() {
   const [rawText, setRawText] = useState<string>(PRESET_SAMPLES[0].text);

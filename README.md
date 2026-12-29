@@ -103,7 +103,7 @@ See [.env.example](.env.example). Leave `LLM_API_KEY` unset for deterministic fa
 ## Incognito & Public Submission Checklist
 
 - [ ] Backend deployed and `GET /health` returns `{"status":"ok","service":"BriefReady","mode":"..."}` in incognito.
-- [ ] Frontend deployed with `VITE_API_BASE_URL` pointing to the public backend URL.
+- [ ] Frontend deployed with `VITE_API_URL` pointing to the public backend URL.
 - [ ] Open frontend URL in an **incognito window**: loads straight into the workspace with **zero sign-in**.
 - [ ] Click **Bakery website** preset -> **Analyze Request**: shows Confirmed/Unclear/Missing claims, flags `modern`, `simple`, `ASAP`, `quickly`, keeps unresolved fields as **`To be confirmed`**, and shows **Unverified Confirmed: `0`**.
 - [ ] Click/hover/Enter on a highlighted source span: syncs with its claim card on the right.
