@@ -61,6 +61,14 @@ export function App() {
     setSelectedClaimId((prev) => (prev === id ? null : id));
   };
 
+  const engineModeLabel = !result
+    ? "Deterministic Fallback Ready"
+    : result.mode === "llm"
+    ? `AI Mode · ${result.model ?? "Server LLM"}`
+    : "Deterministic Fallback";
+
+  const pipelineStage = loading ? 2 : result ? 3 : 1;
+
   return (
     <div className="app-shell">
       <a href="#main-workspace" className="skip-link">
@@ -68,21 +76,72 @@ export function App() {
       </a>
 
       <header className="app-header">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            BR
-          </span>
-          <div>
-            <h1>BriefReady</h1>
-            <p className="tagline">
-              Turn messy client messages into quote-verified briefs & questions — no login, no storage.
-            </p>
+        <div className="header-inner">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="m9 15 2 2 4-4" />
+              </svg>
+            </span>
+            <div>
+              <div className="brand-title-row">
+                <h1>BriefReady</h1>
+                <span className="edition-tag">Review Studio</span>
+              </div>
+              <p className="tagline">
+                Editorial, quote-verified client brief review &amp; Three-Check Trust Gate — zero login, zero storage.
+              </p>
+            </div>
+          </div>
+
+          <div className="header-status-group" aria-label="System status">
+            <span className="status-pill status-live">
+              <span className="pulse-dot" aria-hidden="true" />
+              Trust Gate Active
+            </span>
+            <span className={`status-pill ${result?.mode === "llm" ? "status-ai" : "status-mode"}`}>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <path d="M9 9h6M9 13h6M9 17h3" />
+              </svg>
+              {engineModeLabel}
+            </span>
           </div>
         </div>
-        <div className="header-meta">
-          <span className="pill pill-mode">Team Coder Army</span>
-          <span className="pill pill-verified">Trust Gate Active</span>
-        </div>
+
+        <nav className="pipeline-strip" aria-label="BriefReady verification workflow">
+          <div className="pipeline-inner">
+            <div className={`pipe-step ${pipelineStage >= 1 ? "pipe-active" : ""}`}>
+              <span className="pipe-num">01</span>
+              <span className="pipe-text">
+                <strong>Raw Client Message</strong>
+                <span className="pipe-sub">WhatsApp, email, or rough note</span>
+              </span>
+            </div>
+            <span className="pipe-arrow" aria-hidden="true">
+              →
+            </span>
+            <div className={`pipe-step ${pipelineStage >= 2 ? "pipe-active" : ""} ${loading ? "pipe-running" : ""}`}>
+              <span className="pipe-num">02</span>
+              <span className="pipe-text">
+                <strong>Three-Check Trust Gate</strong>
+                <span className="pipe-sub">Quote match · Numbers/dates · Negation</span>
+              </span>
+            </div>
+            <span className="pipe-arrow" aria-hidden="true">
+              →
+            </span>
+            <div className={`pipe-step ${pipelineStage >= 3 ? "pipe-done" : ""}`}>
+              <span className="pipe-num">03</span>
+              <span className="pipe-text">
+                <strong>Verified Brief &amp; Questions</strong>
+                <span className="pipe-sub">Editable scope &amp; one-click copy drafts</span>
+              </span>
+            </div>
+          </div>
+        </nav>
       </header>
 
       <main id="main-workspace" className="workspace">
@@ -110,11 +169,19 @@ export function App() {
       </main>
 
       <footer className="app-footer">
-        <span>
-          <strong>BriefReady</strong> (Round 2 MVP) · Built by Raj Kulkarni &amp; Yash Sharma
-          (Team Coder Army) · CodeOfDuty Hackathon
-        </span>
-        <span>Zero message storage · Human review required before sending</span>
+        <div className="footer-inner">
+          <span>
+            <strong>BriefReady</strong> · Round 2 MVP · Built by Raj Kulkarni &amp; Yash Sharma
+            (Team Coder Army) · CodeOfDuty Hackathon
+          </span>
+          <span className="footer-badges">
+            <span>Zero sign-in</span>
+            <span aria-hidden="true">·</span>
+            <span>In-memory only</span>
+            <span aria-hidden="true">·</span>
+            <span>Human review required</span>
+          </span>
+        </div>
       </footer>
     </div>
   );

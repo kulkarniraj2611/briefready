@@ -113,6 +113,7 @@ export const SourcePane: React.FC<SourcePaneProps> = ({
   }, [analyzedText, claims, vagueTerms, activeClaimId]);
 
   const isStale = analyzedText !== null && rawText.trim() !== analyzedText.trim();
+  const wordCount = rawText.trim() ? rawText.trim().split(/\s+/).length : 0;
 
   const handleKeyDown = (e: React.KeyboardEvent, claimId: string) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -121,81 +122,135 @@ export const SourcePane: React.FC<SourcePaneProps> = ({
     }
   };
 
+  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !loading && rawText.trim()) {
+      e.preventDefault();
+      onAnalyze();
+    }
+  };
+
   return (
     <section className="pane source-pane" aria-labelledby="source-heading">
       <div className="pane-header">
         <div>
-          <h2 id="source-heading">1. Original Client Request</h2>
+          <span className="pane-eyebrow">Step 01 · Message Inspector</span>
+          <h2 id="source-heading">Original Client Request</h2>
           <p className="pane-subtitle">
-            Paste one raw message. Your original wording stays side-by-side.
+            Paste one raw message. Your exact wording stays anchored beside every claim.
           </p>
         </div>
-        <span className="char-count" aria-live="polite">
-          {rawText.length.toLocaleString()} chars
-        </span>
+        <div className="meta-counter" aria-live="polite">
+          <span>{rawText.length.toLocaleString()} chars</span>
+          <span aria-hidden="true">·</span>
+          <span>{wordCount} words</span>
+        </div>
       </div>
 
-      <div className="presets" role="group" aria-label="Sample client requests">
-        <span className="presets-label">Try sample:</span>
-        {PRESET_SAMPLES.map((sample) => (
-          <button
-            key={sample.id}
-            type="button"
-            className="btn-chip"
-            onClick={() => onChangeText(sample.text)}
-          >
-            {sample.label}
-          </button>
-        ))}
+      <div className="presets-panel" role="group" aria-label="Sample client requests">
+        <span className="presets-label">Samples</span>
+        <div className="presets">
+          {PRESET_SAMPLES.map((sample) => {
+            const isSelected = rawText.trim() === sample.text.trim();
+            return (
+              <button
+                key={sample.id}
+                type="button"
+                className={`btn-chip preset-chip ${isSelected ? "chip-active" : ""}`}
+                onClick={() => onChangeText(sample.text)}
+                aria-pressed={isSelected}
+              >
+                <span className="chip-dot" aria-hidden="true" />
+                {sample.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <label htmlFor="raw-request-input" className="sr-only">
-        Raw client request message
-      </label>
-      <textarea
-        id="raw-request-input"
-        className="source-textarea"
-        rows={7}
-        value={rawText}
-        onChange={(e) => onChangeText(e.target.value)}
-        placeholder="Paste a client WhatsApp message, email, or rough brief here..."
-      />
-
-      <div className="action-row">
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={onAnalyze}
-          disabled={loading || !rawText.trim()}
-        >
-          {loading ? "Analyzing..." : analyzedText ? "Re-analyze Request" : "Analyze Request"}
-        </button>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={onClear}
-          disabled={loading && !rawText}
-        >
-          Clear
-        </button>
+      <div className="composer-shell">
+        <label htmlFor="raw-request-input" className="sr-only">
+          Raw client request message
+        </label>
+        <textarea
+          id="raw-request-input"
+          className="source-textarea"
+          rows={6}
+          value={rawText}
+          onChange={(e) => onChangeText(e.target.value)}
+          onKeyDown={handleTextareaKeyDown}
+          placeholder="Paste a client WhatsApp message, email, or rough brief here..."
+        />
+        <div className="composer-footer">
+          <div className="action-row">
+            <button
+              type="button"
+              className="btn-primary btn-analyze"
+              onClick={onAnalyze}
+              disabled={loading || !rawText.trim()}
+            >
+              {loading ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  Verifying…
+                </>
+              ) : (
+                <>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  {analyzedText ? "Re-analyze Request" : "Analyze Request"}
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClear}
+              disabled={loading && !rawText}
+            >
+              Clear
+            </button>
+          </div>
+          <span className="kbd-hint" aria-hidden="true">
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to run
+          </span>
+        </div>
       </div>
 
       {error && (
         <div className="alert alert-danger" role="alert">
-          <strong>Error:</strong> {error}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <strong>Error:</strong> {error}
+          </div>
         </div>
       )}
 
       {isStale && (
         <div className="alert alert-warning" role="status">
-          Text changed since last run. Click <strong>Re-analyze Request</strong> to refresh highlights.
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <div>
+            Source text changed since the last run. Click <strong>Re-analyze Request</strong> to refresh highlights.
+          </div>
         </div>
       )}
 
       {analyzedText && (
-        <div className="annotated-box" aria-labelledby="annotated-heading">
+        <div className="annotated-box reveal" aria-labelledby="annotated-heading">
           <div className="annotated-header">
-            <h3 id="annotated-heading">Synced Source Highlights</h3>
+            <div className="annotated-title-group">
+              <span className="proof-tag">SOURCE PROOF</span>
+              <h3 id="annotated-heading">Synced Source Highlights</h3>
+            </div>
             <div className="legend" aria-label="Highlight legend">
               <span className="legend-item legend-confirmed">Confirmed</span>
               <span className="legend-item legend-unclear">Unclear</span>
@@ -203,6 +258,10 @@ export const SourcePane: React.FC<SourcePaneProps> = ({
               <span className="legend-item legend-vague">Vague word</span>
             </div>
           </div>
+
+          <p className="proof-tip">
+            Hover or click any highlighted quote to inspect its matching claim and Trust Gate checks.
+          </p>
 
           <div className="annotated-text">
             {segments.map((seg) => {
@@ -274,12 +333,15 @@ export const SourcePane: React.FC<SourcePaneProps> = ({
 
           {vagueTerms.length > 0 && (
             <div className="vague-list" aria-label="Flagged vague words">
-              <strong>Flagged vague words ({vagueTerms.length}):</strong>
-              <ul>
+              <div className="vague-list-head">
+                <strong>Flagged Vague Words</strong>
+                <span className="count-badge badge-amber">{vagueTerms.length}</span>
+              </div>
+              <ul className="vague-grid">
                 {vagueTerms.map((v, idx) => (
-                  <li key={`${v.term}-${v.start}-${idx}`}>
-                    <span className="pill pill-vague">Vague</span>{" "}
-                    <code>{v.term}</code> — {v.reason}
+                  <li key={`${v.term}-${v.start}-${idx}`} className="vague-item">
+                    <span className="vague-token">“{v.term}”</span>
+                    <span className="vague-reason">{v.reason}</span>
                   </li>
                 ))}
               </ul>
